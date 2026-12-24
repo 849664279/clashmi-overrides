@@ -26,9 +26,16 @@ function main(config) {
     if (names.indexOf(preferred[i]) !== -1) { target = preferred[i]; break; }
   }
   if (!target) {
+    // 优先手动选择组 (select)，避开自动测速/故障转移组，避免 Siri 出口乱跳
     for (var j = 0; j < groups.length; j++) {
       var g = groups[j];
-      if (g && g.name && g.type !== 'direct') { target = g.name; break; }
+      if (g && g.name && g.type === 'select') { target = g.name; break; }
+    }
+  }
+  if (!target) {
+    for (var k = 0; k < groups.length; k++) {
+      var g2 = groups[k];
+      if (g2 && g2.name && g2.type !== 'direct') { target = g2.name; break; }
     }
   }
   if (!target) return config; // 没找到代理组就不动规则，避免写坏配置
