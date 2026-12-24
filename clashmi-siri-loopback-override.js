@@ -74,13 +74,22 @@ function main(config) {
     'DOMAIN-SUFFIX,me.com',
     'DOMAIN-SUFFIX,aaplimg.com',
     'DOMAIN-SUFFIX,apple-dns.net',
-    'DOMAIN-SUFFIX,mzstatic.com'
+    'DOMAIN-SUFFIX,mzstatic.com',
+    // ChatGPT Dot 语音 (实时语音走 WebRTC/UDP + 第三方媒体域名)
+    'DOMAIN-SUFFIX,dotmail.com',
+    'DOMAIN-SUFFIX,livekit.cloud',
+    'DOMAIN-SUFFIX,twilio.com',
+    'DOMAIN-SUFFIX,agora.io',
+    'DOMAIN-SUFFIX,daily.co',
+    'DOMAIN-SUFFIX,ably.io',
+    'DOMAIN-SUFFIX,pubnub.com'
   ];
 
   if (!Array.isArray(config.rules)) config.rules = [];
   var rules = domains.map(function (d) { return d + ',' + target; });
   rules.push('IP-CIDR,17.0.0.0/8,' + target + ',no-resolve');
   rules.push('IP-CIDR,10.7.0.1/32,DIRECT,no-resolve');
+  rules.push('NETWORK,UDP,' + target); // WebRTC 媒体流 UDP 兜底走代理，置于订阅规则之前
   // 去掉旧的同名规则后置顶，保证优先于订阅里的 Apple 直连规则
   var domainSet = {};
   domains.forEach(function (d) { domainSet[d] = true; });
