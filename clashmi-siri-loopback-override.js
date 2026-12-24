@@ -96,8 +96,5 @@ function main(config) {
     return !(typeof r === 'string' && r.indexOf('MATCH,') === 0);
   });
   config.rules.push('MATCH,' + target);
-  // 关 IPv6，避免 IPv6 绕过代理直连泄漏
-  config.ipv6 = false;
-  if (config.dns && typeof config.dns === 'object') config.dns.ipv6 = false;
   return config;
 }
