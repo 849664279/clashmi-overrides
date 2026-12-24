@@ -87,6 +87,9 @@ function main(config) {
 
   if (!Array.isArray(config.rules)) config.rules = [];
   var rules = domains.map(function (d) { return d + ',' + target; });
+  // 微信强制直连 (置顶，优先于 UDP 兜底)：图片/语音/视频不绕台湾，也避免异地登录验证
+  var wechat = ['weixin.qq.com','wx.qq.com','qpic.cn','qlogo.cn','gtimg.cn','servicewechat.com','wxapp.tc.qq.com','mmsns.qpic.cn','video.qq.com'];
+  rules = wechat.map(function (d) { return 'DOMAIN-SUFFIX,' + d + ',DIRECT'; }).concat(rules);
   rules.push('IP-CIDR,17.0.0.0/8,' + target + ',no-resolve');
   rules.push('IP-CIDR,10.7.0.1/32,DIRECT,no-resolve');
   rules.push('NETWORK,UDP,' + target); // WebRTC 媒体流 UDP 兜底走代理，置于订阅规则之前
