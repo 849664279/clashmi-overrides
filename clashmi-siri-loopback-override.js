@@ -91,5 +91,13 @@ function main(config) {
     return !domainSet[key] && r !== 'IP-CIDR,10.7.0.1/32,DIRECT,no-resolve';
   });
   config.rules = rules.concat(config.rules);
+  // v3: 兜底走代理 (订阅规则没覆盖的外网域名不再直连)，国内域名仍按订阅原规则直连
+  config.rules = config.rules.filter(function (r) {
+    return !(typeof r === 'string' && r.indexOf('MATCH,') === 0);
+  });
+  config.rules.push('MATCH,' + target);
+  // 关 IPv6，避免 IPv6 绕过代理直连泄漏
+  config.ipv6 = false;
+  if (config.dns && typeof config.dns === 'object') config.dns.ipv6 = false;
   return config;
 }
